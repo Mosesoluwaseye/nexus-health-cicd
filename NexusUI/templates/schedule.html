@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block head %}
+<style>
+    .slot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .slot-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-color);
+        padding: 1rem;
+        border-radius: 12px;
+        color: white;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: block;
+    }
+
+    .slot-btn:hover:not(.disabled) {
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .slot-btn.disabled {
+        background: rgba(0, 0, 0, 0.2);
+        color: var(--text-muted);
+        cursor: not-allowed;
+        border-color: transparent;
+    }
+
+    .view-controls {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .view-btn {
+        background: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .view-btn.active {
+        background: var(--primary);
+        color: white;
+    }
+</style>
+<script>
+    function checkFullAndPopup(isFull) {
+        if (isFull) {
+            alert("No slots available for today!");
+        }
+    }
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 900px;"> <!-- Wider card for schedule -->
+    <h1>Select a Time</h1>
+
+    <div class="view-controls">
+        <a href="/schedule?view=today" class="view-btn {% if view == 'day' %}active{% endif %}">Today's Schedule</a>
+        <a href="/schedule?view=week" class="view-btn {% if view == 'week' %}active{% endif %}">This Week's Schedule</a>
+    </div>
+
+    <!-- Date Picker -->
+    <form action="/schedule" method="get" class="text-center" style="margin-bottom: 2rem;">
+        <input type="hidden" name="view" value="{{ view }}">
+        <label for="date_picker" style="display:inline-block; margin-right: 10px;">Jump to Date:</label>
+        <input type="date" id="date_picker" name="date_str" value="{{ current_date }}"
+            style="width: auto; margin-bottom: 0;" onchange="this.form.submit()">
+    </form>
+
+    {% if view == 'day' %}
+    {% if is_full %}
+    <script>checkFullAndPopup(true);</script>
+    <div
+        style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--primary); color: var(--text-main); padding: 1rem; border-radius: 12px; text-align: center; margin-bottom: 1rem;">
+        Looks like today we are fully booked!
+    </div>
+    <div class="text-center">
+        {% if alternative_date %}
+        <a href="/schedule?date_str={{ alternative_date }}&view=day" class="btn">Check {{ alternative_date }}</a>
+        {% else %}
+        <a href="/schedule?date_str={{ current_date }}&view=day"
+            onclick="document.getElementById('date_picker').stepUp(1); document.getElementById('date_picker').form.submit(); return false;"
+            class="btn">Choose another date</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="slot-grid">
+        {% for slot in slots %}
+        {% if slot.is_booked == 'true' %}
+        <div class="slot-btn disabled">
+            {{ slot.time }}
+        </div>
+        {% else %}
+        <form action="/book/routine" method="post" style="display: contents;">
+            <input type="hidden" name="date" value="{{ slot.date }}">
+            <input type="hidden" name="time" value="{{ slot.time }}">
+            <button type="submit" class="slot-btn">
+                {{ slot.time }}
+            </button>
+        </form>
+        {% endif %}
+        {% endfor %}
+        {% if not slots %}
+        <p class="text-center" style="grid-column: 1/-1; color: var(--text-muted);">No slots available for this date.
+        </p>
+        {% endif %}
+    </div>
+
+    {% elif view == 'week' %}
+    <div style="display: grid; gap: 2rem;">
+        {% for date, day_slots in slots.items() %}
+        <div>
+            <h3
+                style="text-align: left; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; font-size: 1.2rem;">
+                {{ date
+                }}</h3>
+            <div class="slot-grid">
+                {% for slot in day_slots %}
+                {% if slot.is_booked == 'true' %}
+                <div class="slot-btn disabled" title="Booked">
+                    {{ slot.time }}
+                </div>
+                {% else %}
+                <form action="/book/routine" method="post" style="display: contents;">
+                    <input type="hidden" name="date" value="{{ slot.date }}">
+                    <input type="hidden" name="time" value="{{ slot.time }}">
+                    <button type="submit" class="slot-btn">
+                        {{ slot.time }}
+                    </button>
+                </form>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

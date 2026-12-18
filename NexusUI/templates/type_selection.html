@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-card text-center">
+    <h1>Select Appointment Type</h1>
+    <p style="color: var(--text-muted); margin-bottom: 3rem;">How can we help you today?</p>
+
+    <div class="grid grid-2" style="gap: 2rem;">
+        <a href="/book/emergency" class="btn"
+            style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 150px;">
+            <span style="font-size: 2rem; margin-bottom: 0.5rem;">🚑</span>
+            <span style="font-size: 1.5rem;">Emergency</span>
+            <span style="font-size: 0.8rem; font-weight: 300; margin-top: 0.5rem; opacity: 0.9;">Immediate
+                Priority</span>
+        </a>
+
+        <a href="/schedule" class="btn"
+            style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 150px;">
+            <span style="font-size: 2rem; margin-bottom: 0.5rem;">📅</span>
+            <span style="font-size: 1.5rem;">Routine</span>
+            <span style="font-size: 0.8rem; font-weight: 300; margin-top: 0.5rem; opacity: 0.9;">Choose your slot</span>
+        </a>
+    </div>
+</div>
+{% endblock %}
